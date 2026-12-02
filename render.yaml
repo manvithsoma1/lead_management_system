@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: ev-sales-intelligence-agent
+    runtime: python
+    plan: free
+    buildCommand: pip install -r backend/requirements.txt && npm install --prefix frontend && npm run build --prefix frontend
+    startCommand: uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.6
+      - key: DATABASE_URL
+        value: sqlite:///./ev_sales.db
+      - key: GEMINI_BASE_URL
+        value: https://generativelanguage.googleapis.com/v1beta/openai/
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: FINANCE_DEFAULT_INTEREST_RATE
+        value: "9.5"
+      - key: CORS_ORIGINS
+        value: "*"
