@@ -40,7 +40,7 @@ app.add_middleware(
 app.include_router(router)
 
 # Serve built React frontend when deployed as a single free-tier service
-FRONTEND_DIST = Path(__file__).resolve().parents[3] / "frontend" / "dist"
+FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
 if FRONTEND_DIST.exists():
     assets_dir = FRONTEND_DIST / "assets"
     if assets_dir.exists():
