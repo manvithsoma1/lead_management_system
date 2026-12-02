@@ -225,6 +225,9 @@ def agent_status(db: Session = Depends(get_db)):
     return {
         "control_state": ctrl["status"],
         "llm_enabled": settings.llm_enabled,
+        "has_gemini_key": bool(settings.gemini_api_key.strip()),
+        "has_openai_key": bool(settings.openai_api_key.strip()),
+        "base_url": settings.active_base_url,
         "mode": "LLM" if settings.llm_enabled else "FALLBACK",
         "model": settings.active_model,
         "latest_log_id": latest_log.id if latest_log else None,

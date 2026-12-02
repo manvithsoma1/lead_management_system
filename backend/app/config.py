@@ -39,18 +39,27 @@ class Settings(BaseSettings):
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
 
     @property
+    def _is_gemini_key_in_openai_slot(self) -> bool:
+        k = self.openai_api_key.strip()
+        return k.startswith("AQ.") or k.startswith("AIza")
+
+    @property
     def active_api_key(self) -> str:
         return (self.openai_api_key or self.gemini_api_key or "").strip()
 
     @property
     def active_base_url(self) -> str:
         if self.openai_api_key.strip():
+            if self._is_gemini_key_in_openai_slot and "api.openai.com" in self.openai_base_url:
+                return self.gemini_base_url.strip()
             return self.openai_base_url.strip()
         return (self.gemini_base_url or self.openai_base_url).strip()
 
     @property
     def active_model(self) -> str:
         if self.openai_api_key.strip():
+            if self._is_gemini_key_in_openai_slot and self.openai_model == "gpt-4o-mini":
+                return (self.gemini_model or "gemini-3.5-flash-lite").strip()
             return (self.openai_model or "gpt-4o-mini").strip()
         if self.gemini_api_key.strip():
             return (self.gemini_model or "gemini-3.5-flash-lite").strip()
