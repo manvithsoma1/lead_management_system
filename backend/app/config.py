@@ -9,7 +9,7 @@ class Settings(BaseSettings):
     openai_base_url: str = "https://api.openai.com/v1"
     openai_model: str = "gpt-4o-mini"
     gemini_api_key: str = ""
-    gemini_base_url: str = ""
+    gemini_base_url: str = "https://generativelanguage.googleapis.com/v1beta/openai/"
     gemini_model: str = "gemini-3.5-flash-lite"
     database_url: str = "sqlite:///./ev_sales.db"
     finance_default_interest_rate: float = 9.5
@@ -50,11 +50,11 @@ class Settings(BaseSettings):
 
     @property
     def active_model(self) -> str:
-        if self.openai_model.strip():
-            return self.openai_model.strip()
-        if self.gemini_model.strip():
-            return self.gemini_model.strip()
-        return "gemini-2.0-flash" if self.gemini_api_key.strip() else "gpt-4o-mini"
+        if self.openai_api_key.strip():
+            return (self.openai_model or "gpt-4o-mini").strip()
+        if self.gemini_api_key.strip():
+            return (self.gemini_model or "gemini-3.5-flash-lite").strip()
+        return (self.openai_model or self.gemini_model or "gemini-3.5-flash-lite").strip()
 
     @property
     def llm_enabled(self) -> bool:
