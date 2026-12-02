@@ -3,12 +3,10 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    """Application configuration loaded from environment variables."""
+    """Application configuration loaded from environment variables (Gemini-only)."""
 
-    openai_api_key: str = ""
-    openai_base_url: str = "https://api.openai.com/v1"
-    openai_model: str = "gpt-4o-mini"
     gemini_api_key: str = ""
+    gemini_api: str = ""
     gemini_base_url: str = "https://generativelanguage.googleapis.com/v1beta/openai/"
     gemini_model: str = "gemini-3.5-flash-lite"
     database_url: str = "sqlite:///./ev_sales.db"
@@ -39,31 +37,16 @@ class Settings(BaseSettings):
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
 
     @property
-    def _is_gemini_key_in_openai_slot(self) -> bool:
-        k = self.openai_api_key.strip()
-        return k.startswith("AQ.") or k.startswith("AIza")
-
-    @property
     def active_api_key(self) -> str:
-        return (self.openai_api_key or self.gemini_api_key or "").strip()
+        return (self.gemini_api_key or self.gemini_api or "").strip()
 
     @property
     def active_base_url(self) -> str:
-        if self.openai_api_key.strip():
-            if self._is_gemini_key_in_openai_slot and "api.openai.com" in self.openai_base_url:
-                return self.gemini_base_url.strip()
-            return self.openai_base_url.strip()
-        return (self.gemini_base_url or self.openai_base_url).strip()
+        return (self.gemini_base_url or "https://generativelanguage.googleapis.com/v1beta/openai/").strip()
 
     @property
     def active_model(self) -> str:
-        if self.openai_api_key.strip():
-            if self._is_gemini_key_in_openai_slot and self.openai_model == "gpt-4o-mini":
-                return (self.gemini_model or "gemini-3.5-flash-lite").strip()
-            return (self.openai_model or "gpt-4o-mini").strip()
-        if self.gemini_api_key.strip():
-            return (self.gemini_model or "gemini-3.5-flash-lite").strip()
-        return (self.openai_model or self.gemini_model or "gemini-3.5-flash-lite").strip()
+        return (self.gemini_model or "gemini-3.5-flash-lite").strip()
 
     @property
     def llm_enabled(self) -> bool:

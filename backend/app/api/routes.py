@@ -225,8 +225,7 @@ def agent_status(db: Session = Depends(get_db)):
     return {
         "control_state": ctrl["status"],
         "llm_enabled": settings.llm_enabled,
-        "has_gemini_key": bool(settings.gemini_api_key.strip()),
-        "has_openai_key": bool(settings.openai_api_key.strip()),
+        "has_gemini_key": settings.llm_enabled,
         "base_url": settings.active_base_url,
         "mode": "LLM" if settings.llm_enabled else "FALLBACK",
         "model": settings.active_model,
@@ -612,11 +611,11 @@ def update_settings(payload: SettingsUpdateRequest):
     if payload.finance_default_interest_rate is not None:
         s.finance_default_interest_rate = payload.finance_default_interest_rate
     if payload.openai_model is not None:
-        s.openai_model = payload.openai_model
+        s.gemini_model = payload.openai_model
     return {
         "ok": True,
         "finance_default_interest_rate": s.finance_default_interest_rate,
-        "openai_model": s.openai_model,
+        "openai_model": s.active_model,
     }
 
 
